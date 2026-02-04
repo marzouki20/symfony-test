@@ -1,0 +1,49 @@
+{% extends 'baseback.html.twig' %}
+
+{% block body %}
+<div class="flex min-h-screen bg-gray-100">
+    {% include 'components/_sidebar.html.twig' with { active: active|default('dashboard') } %}
+    <div class="flex-1 flex flex-col min-w-0">
+        {% include 'components/_header.html.twig' with { page_title: page_title|default('Dashboard') } %}
+        <main class="flex-1 p-6 overflow-auto">
+            {% set success_messages = app.flashes('success') %}
+
+            {% if success_messages is not empty %}
+                <div x-data="{ open: true }" x-show="open" x-init="setTimeout(() => open = false, 1000)"
+                     class="fixed inset-0 z-50 flex items-center justify-center bg-black/30 backdrop-blur-sm">
+                    <div class="bg-white rounded-2xl shadow-2xl w-full max-w-md mx-4 p-6">
+                        <div class="flex items-center gap-3">
+                            <div class="flex h-10 w-10 items-center justify-center rounded-full bg-green-100 text-green-600">
+                                <svg class="h-6 w-6" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2">
+                                    <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7" />
+                                </svg>
+                            </div>
+                            <div>
+                                <p class="text-sm font-semibold text-gray-900">Success</p>
+                                <p class="text-sm text-gray-600">{{ success_messages|first }}</p>
+                            </div>
+                        </div>
+                        <div class="mt-6 flex justify-end">
+                            <button type="button" @click="open = false"
+                                    class="px-5 py-2.5 rounded-lg bg-paw-orange text-sm font-semibold text-white shadow hover:bg-paw-orange-hover">
+                                OK
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            {% endif %}
+
+            {% for type, messages in app.flashes %}
+                {% for message in messages %}
+                    <div class="mb-4 rounded-lg border px-4 py-3 text-sm font-semibold
+                        {% if type == 'error' %}border-red-200 bg-red-50 text-red-700
+                        {% else %}border-gray-200 bg-white text-gray-700{% endif %}">
+                        {{ message }}
+                    </div>
+                {% endfor %}
+            {% endfor %}
+            {% block main %}{% endblock %}
+        </main>
+    </div>
+</div>
+{% endblock %}
